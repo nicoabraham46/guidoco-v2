@@ -2,12 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import ProductForm from "@/components/admin/ProductForm";
+import { isAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminNewPage() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   async function createProduct(formData: FormData) {
     "use server";
+
+    if (!(await isAdmin())) redirect("/admin/login");
 
     const title = formData.get("title") as string;
     const slug = formData.get("slug") as string;

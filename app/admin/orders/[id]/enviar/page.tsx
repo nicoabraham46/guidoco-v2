@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getOrderById } from "@/lib/orders";
 import { getMiCorreoToken, computeOrderPackageDimensions, splitStreet, findProvinceCodeByName, PROVINCE_CODES } from "@/lib/micorreo";
 import SucursalPicker from "@/components/admin/SucursalPicker";
+import { isAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,8 @@ export default async function GenerarEnvioPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   const { id } = await params;
   const order = await getOrderById(id);
 
@@ -42,6 +45,8 @@ export default async function GenerarEnvioPage({
 
   async function generarEnvio(formData: FormData) {
     "use server";
+
+    if (!(await isAdmin())) redirect("/admin/login");
 
     if (!order) {
       throw new Error("Pedido no encontrado");

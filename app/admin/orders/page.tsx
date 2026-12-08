@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import OrderList from "@/components/admin/OrderList";
+import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   const { data, error } = await getSupabaseAdmin()
     .from("orders")
     .select("id, created_at, status, payment_status, total_amount, customer_name, customer_email, order_number, tracking_code")

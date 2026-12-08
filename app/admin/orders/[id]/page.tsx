@@ -10,6 +10,7 @@ import {
 } from "@/lib/orders";
 import { formatARS } from "@/lib/format";
 import { sendShippingNotificationEmail } from "@/lib/email";
+import { isAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,8 @@ export default async function AdminOrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   const { id } = await params;
 
   const order = await getOrderById(id);
@@ -38,6 +41,8 @@ export default async function AdminOrderDetailPage({
 
   async function handleUpdateStatus(formData: FormData) {
     "use server";
+
+    if (!(await isAdmin())) redirect("/admin/login");
 
     if (!order) {
       throw new Error("Pedido no encontrado");
@@ -75,6 +80,8 @@ export default async function AdminOrderDetailPage({
 
   async function handleUpdatePayment(formData: FormData) {
     "use server";
+
+    if (!(await isAdmin())) redirect("/admin/login");
 
     const orderId = formData.get("order_id") as string;
     const newPaymentStatus = formData.get("payment_status") as PaymentStatus;

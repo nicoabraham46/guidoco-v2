@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import ProductList from "@/components/admin/ProductList";
+import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,8 @@ type ProductRow = {
 };
 
 export default async function AdminPage() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   // Traer total de ventas confirmadas
   const { data: paidOrders } = await getSupabaseAdmin()
     .from("orders")
